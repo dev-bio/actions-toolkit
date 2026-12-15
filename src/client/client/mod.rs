@@ -1,5 +1,7 @@
 use std::{
 
+    sync::{Arc},
+
     fmt::{
         
         Display as FmtDisplay,
@@ -42,7 +44,7 @@ use reqwest::{
 use secrecy::{
     
     ExposeSecret,
-    Secret,
+    SecretBox,
 };
 
 use http::{
@@ -89,7 +91,7 @@ use crate::client::{
     GitHubError,
 };
 
-pub type Token = Secret<String>;
+pub type Token = SecretBox<String>;
 
 #[derive(Error, Debug)]
 pub enum ClientRequestError {
@@ -132,7 +134,7 @@ pub enum ClientError {
 #[derive(Clone, Debug)]
 pub struct Client {
     pub client: ReqwestClient,
-    pub token: Option<Token>,
+    pub token: Option<Arc<Token>>,
 }
 
 impl Client {
@@ -159,8 +161,8 @@ impl Client {
             })?;
 
         let token = token.and_then(|token| {
-            Some(Secret::new(token.as_ref()
-                .to_owned()))
+            Some(Arc::new(SecretBox::new(Box::new(token.as_ref()
+                .to_owned()))))
         });
 
         Ok(Client { 

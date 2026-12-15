@@ -116,9 +116,7 @@ impl Blob {
     
             let ref blob = serde_json::json!({
                 "encoding": "base64",
-                "content": STANDARD.encode({
-                    binary.as_ref()
-                }),
+                "content": STANDARD.encode(binary),
             });
 
             repository.get_client()
